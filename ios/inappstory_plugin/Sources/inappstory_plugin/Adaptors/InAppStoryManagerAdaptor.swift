@@ -2,8 +2,15 @@ import Flutter
 import Foundation
 @_spi(IAS_API) import InAppStorySDK
 
-enum CheckoutManagerError: Error {
+enum CheckoutManagerError: LocalizedError {
     case invalidInput(message: String)
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidInput(let message):
+            return message
+        }
+    }
 }
 
 class InAppStoryManagerAdaptor: InAppStoryManagerHostApi {
@@ -199,14 +206,15 @@ class InAppStoryManagerAdaptor: InAppStoryManagerHostApi {
                             )
                             complete(.success(productCart))
                         case .failure(let error):
+                            let message =
+                                error.message ?? error.localizedDescription
                             print(
-                                "Product cart update failed: \(error.localizedDescription)"
+                                "Product cart update failed: \(message)"
                             )
                             complete(
                                 .failure(
                                     CheckoutManagerError.invalidInput(
-                                        message:
-                                            "Product cart update failed: \(error.localizedDescription)"
+                                        message: message
                                     )
                                 )
                             )
@@ -238,15 +246,15 @@ class InAppStoryManagerAdaptor: InAppStoryManagerHostApi {
                         )
                         complete(.success(productCart))
                     case .failure(let error):
+                        let message =
+                            error.message ?? error.localizedDescription
                         print(
-                            "Product cart update failed: \(error.localizedDescription)"
+                            "Product cart state update failed: \(message)"
                         )
                         complete(
                             .failure(
                                 CheckoutManagerError.invalidInput(
-                                    message:
-                                        "Product cart update failed: \(error.localizedDescription)"
-
+                                    message: message
                                 )
                             )
                         )

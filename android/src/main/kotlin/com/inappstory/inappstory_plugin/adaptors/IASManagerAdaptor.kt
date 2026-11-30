@@ -154,10 +154,16 @@ class IASManagerAdaptor(
                                         productCart.priceCurrency = resultFlutter.priceCurrency
                                         callback?.onSuccess(productCart)
                                     } else {
-                                        callback?.onError("Product cart is empty or null")
+                                        callback?.onError(
+                                            result.exceptionOrNull()?.message
+                                                ?: "Product cart is empty"
+                                        )
                                     }
                                 } else {
-                                    callback?.onError("Product cart is empty or null")
+                                    callback?.onError(
+                                        result.exceptionOrNull()?.message
+                                            ?: "Product cart is empty"
+                                    )
                                 }
                             }
                         }
@@ -179,11 +185,14 @@ class IASManagerAdaptor(
                                 if (productCartFlutter != null) {
                                     callback?.onSuccess(productCartFromDTO(productCartFlutter))
                                 } else {
-                                    callback?.onError("Product cart is empty or null")
+                                    callback?.onError("Product cart is empty")
 
                                 }
                             } else {
-                                callback?.onError("Product cart is empty or null")
+                                callback?.onError(
+                                    productCartResult.exceptionOrNull()?.message
+                                        ?: "Product cart is empty"
+                                )
                             }
                         }
                     }

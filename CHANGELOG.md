@@ -1,14 +1,20 @@
+## [0.11.4]
+
+### Fixed
+
+- Cart update callbacks now return detailed error messages
+
 ## [0.11.3]
 
 ### Changed
 
-- relax meta constraint to ^1.17.0
+- Relax meta constraint to ^1.17.0
 
 ## [0.11.2]
 
 ### Fixed 
 
-- resolved an issue with updating the cart on iOS
+- Resolved an issue with updating the cart on iOS
 
 
 ## [0.11.1]
