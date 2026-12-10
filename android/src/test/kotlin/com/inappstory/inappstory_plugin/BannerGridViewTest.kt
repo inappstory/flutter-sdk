@@ -3,6 +3,7 @@ package com.inappstory.inappstory_plugin
 import android.content.Context
 import android.content.res.Resources
 import android.util.DisplayMetrics
+import android.view.View
 import android.view.ViewGroup
 import com.inappstory.inappstory_plugin.adaptors.IASBannerPlaceManagerAdaptor
 import com.inappstory.inappstory_plugin.views.BannerDataListener
@@ -11,13 +12,43 @@ import com.inappstory.inappstory_plugin.views.BannerPlaceholderStore
 import com.inappstory.sdk.AppearanceManager
 import com.inappstory.sdk.banners.ui.banner.BannerView
 import com.inappstory.sdk.banners.ui.grid.BannerGrid
+import com.inappstory.sdk.banners.IBannerHideCallback
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import org.mockito.ArgumentCaptor
 import org.mockito.Mockito
 
 class BannerGridViewTest {
+    @Test
+    fun givenBannerGrid_whenCreated_registersBannerHideCallback() {
+        val context = Mockito.mock(Context::class.java)
+        val binding = Mockito.mock(FlutterPlugin.FlutterPluginBinding::class.java)
+        Mockito.`when`(binding.binaryMessenger).thenReturn(FakeBinaryMessenger())
+
+        Mockito.mockConstruction(BannerGrid::class.java).use { grids ->
+            BannerGridView(
+                context,
+                mapOf(
+                    "autoLoad" to false,
+                    "placeId" to "test_place",
+                    "bannerWidgetId" to "test_widget",
+                ),
+                binding,
+                AppearanceManager(),
+                IASBannerPlaceManagerAdaptor(binding),
+                BannerDataListener(),
+                BannerPlaceholderStore { _, _ -> Mockito.mock(View::class.java) },
+            )
+            val grid = grids.constructed().single()
+            val hideCallback = ArgumentCaptor.forClass(IBannerHideCallback::class.java)
+
+            Mockito.verify(grid).bannerHideCallback(hideCallback.capture())
+            assertNotNull(hideCallback.value)
+        }
+    }
+
     @Test
     fun givenGridDecoration_whenSdkAddsRows_thenAppliesRadiusToEveryBanner() {
         val context = Mockito.mock(Context::class.java)

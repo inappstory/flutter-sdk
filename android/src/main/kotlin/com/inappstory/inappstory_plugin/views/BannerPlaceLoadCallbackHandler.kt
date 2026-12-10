@@ -74,6 +74,30 @@ open class BannerPlaceLoadCallbackHandler(
         }
     }
 
+    fun bannerHidden() {
+        dispatch {
+            val pending = pendingBannerPlaceLoaded ?: return@dispatch
+            val size = (pending.first - 1).coerceAtLeast(0)
+            if (size == 0L) {
+                pendingBannerPlaceLoaded = null
+                lastLayoutNotification = Pair(0L, 0L)
+                isBannerPlaceLoadedSent = true
+                onVisibilityChanged(false)
+                callbackApi.onBannerPlaceLoaded(0L, 0L) {}
+                return@dispatch
+            }
+
+            val updated = Pair(size, pending.second)
+            pendingBannerPlaceLoaded = updated
+            if (waitForLayout) return@dispatch
+
+            lastLayoutNotification = updated
+            isBannerPlaceLoadedSent = true
+            onVisibilityChanged(true)
+            callbackApi.onBannerPlaceLoaded(updated.first, updated.second) {}
+        }
+    }
+
     override fun bannerPlaceLoaded(
         size: Int, bannerData: List<BannerData>, widgetHeight: Int
     ) {

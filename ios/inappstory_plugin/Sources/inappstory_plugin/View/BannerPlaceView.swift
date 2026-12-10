@@ -31,6 +31,7 @@ class BannerPlaceView: NSObject, FlutterPlatformView, BannerViewHostApi {
     private var resumeAutoscrollToken: UUID?
     private var setInteractionToken: UUID?
     private var onActionWith: UUID?
+    private var onBannerHide: UUID?
     private var loadErrorToken: UUID?
     private var preloadErrorToken: UUID?
     private var isInteractionEnabled: Bool = true
@@ -194,6 +195,24 @@ class BannerPlaceView: NSObject, FlutterPlatformView, BannerViewHostApi {
                     bannerData: payload.bannerData,
                     widgetEventName: payload.name,
                     widgetData: payload.data,
+                    completion: { _ in }
+                )
+            }
+        }
+        self.onBannerHide = self.bannerPlaceManagerAdaptor?.subscribe(
+            OnBannerHide()
+        ) {
+            [weak self]
+            payload in
+            guard let self else { return }
+            if payload.bannerPlace != self.placeId {
+                return
+            }
+            DispatchQueue.main.async {
+                [weak self] in
+                guard let self else { return }
+                self.callbackFlutterApi?.onBannerHide(
+                    bannerData: payload,
                     completion: { _ in }
                 )
             }
@@ -451,6 +470,9 @@ class BannerPlaceView: NSObject, FlutterPlatformView, BannerViewHostApi {
         }
         if let onActionWith = self.onActionWith {
             self.bannerPlaceManagerAdaptor?.unsubscribe(onActionWith)
+        }
+        if let onBannerHide = self.onBannerHide {
+            self.bannerPlaceManagerAdaptor?.unsubscribe(onBannerHide)
         }
         if let loadErrorToken = self.loadErrorToken {
             self.bannerPlaceManagerAdaptor?.unsubscribe(loadErrorToken)

@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inappstory/IAS-iOS-SPM.git",
       "state" : {
-        "revision" : "264d30e878da2300a30f0906edb3201d1fdf462f",
-        "version" : "1.29.10"
+        "revision" : "d7cc9c51ce132c67e8e5816bde9d6adfa0c39865",
+        "version" : "1.29.11"
       }
     }
   ],

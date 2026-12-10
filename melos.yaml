@@ -12,24 +12,11 @@ scripts:
       - flutter pub get
       - dart run scripts/generate_pigeons.dart
 
-  run pod install:
-    description: Running pod install in examples
-    steps:
-      - cd example/ios
-      - pod install --repo-update
-      - cd ../../example_extended
-      - pod install --repo-update
-      - cd ../
-
   test publish:
     description: 🧩 Test build before publish 🧩
     steps:
       - flutter clean
       - flutter pub get
-      - cd example/ios
-      - rm Podfile.lock
-      - pod install --repo-update
-      - cd ../
       - flutter build apk
 
   publish plugin:

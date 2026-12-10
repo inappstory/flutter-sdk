@@ -16,7 +16,7 @@ their integration key (`apiKey`).
      `manifestPlaceholders['applicationName'] = '<your Application class>'`.
    - In your `Application.onCreate()`: `InAppStoryPlugin.initSDK(this)`.
    - `MainActivity` extends `InAppStoryActivity` (not `FlutterActivity`).
-3. **iOS native:** `pod install` in `ios/`.
+3. **iOS native:** use Swift Package Manager; run `flutter pub get` and build from Xcode/Flutter.
 4. **Init (Dart, async):** `await InAppStoryPlugin().initWith('<apiKey>', '<userId>',
    locale:, cacheSize: CacheSize.medium)`.
 5. **Show the feed:** put `FeedStoriesWidget(feed: '<feedId>')` in the tree, gated

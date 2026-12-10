@@ -18,10 +18,13 @@ class BannerPlace extends BannerPlaceBase {
   ///   Defaults to `true`.
   /// * [bannerPlaceLoaderBuilder]: builds the widget shown while loading.
   /// * [bannerPlaceErrorBuilder]: builds the widget shown if loading fails.
+  /// * [onBannerHide]: called when a banner is dismissed. Banner data may be
+  ///   null if the native SDK does not provide it.
   /// * [onActionWith]: called when a widget inside a banner sends an event.
   /// * [onBannerScroll]: called with the index of the banner scrolled to.
-  /// * [onBannerPlaceLoaded]: called with the number of banners and the
-  ///   content height after loading.
+  /// * [onBannerPlaceLoaded]: called with the number of banners and content
+  ///   height after loading or when the banner list changes, including hides.
+  ///   Empty results report `(0, 0)`.
   /// * [onBannerPlaceLoadError]: called with the error message if loading
   ///   fails or takes longer than [loadingTimeout].
   /// * [onBannerPlacePreloaded]: called when preloading succeeds.
@@ -45,6 +48,7 @@ class BannerPlace extends BannerPlaceBase {
     super.isInteractionEnabled,
     super.bannerPlaceLoaderBuilder,
     super.bannerPlaceErrorBuilder,
+    super.onBannerHide,
     super.onActionWith,
     super.onBannerScroll,
     super.onBannerPlaceLoaded,

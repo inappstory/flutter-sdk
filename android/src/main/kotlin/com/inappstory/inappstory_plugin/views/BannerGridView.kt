@@ -74,6 +74,7 @@ class BannerGridView(
                 })
             }
             loadCallback(loadCallback)
+            bannerHideCallback(bannerHideCallback)
             bannerGrid = this
         }
         return BannerGridContentLayout(context).apply {
@@ -117,6 +118,10 @@ class BannerGridView(
         contentLayout = null
         val grid = bannerGrid ?: return
         grid.loadCallback(InactiveBannerPlaceLoadCallback)
+        try {
+            grid.bannerHideCallback(null)
+        } catch (_: Throwable) {
+        }
         try {
             grid.setPlaceId(null)
         } catch (_: Throwable) {

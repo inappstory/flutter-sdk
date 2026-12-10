@@ -16,7 +16,7 @@ The Dart package alone is **not enough** — you must touch the native Android h
   reader won't close. (History: `FlutterActivity` → `FlutterFragmentActivity` for
   IAM in 0.3 → `InAppStoryActivity` in 0.7.1.)
 - **Android** `minSdkVersion = 23`, compile/target 34.
-- **iOS**: run `pod install` (or `--repo-update`) in the `ios/` folder.
+- **iOS**: use Swift Package Manager. Run `flutter pub get` and build normally; do not add a CocoaPods Podfile.
 
 ## Init is async — await it
 

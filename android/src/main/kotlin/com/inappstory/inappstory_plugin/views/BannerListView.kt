@@ -2,6 +2,7 @@ package com.inappstory.inappstory_plugin.views
 
 import android.content.Context
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.inappstory.sdk.AppearanceManager
@@ -28,6 +29,8 @@ class BannerListView(
     bannerDataListener
 ) {
     private var bannerList: BannerList? = null
+    private var contentLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
+    override val waitForLayout: Boolean = true
 
     init {
         initialize(creationParams)
@@ -75,7 +78,16 @@ class BannerListView(
                 )
             }
             loadCallback(loadCallback)
+            bannerHideCallback(bannerHideCallback)
             setPlaceId(placeId)
+            viewTreeObserver?.let { observer ->
+                if (observer.isAlive) {
+                    contentLayoutListener = BannerListContentHeightListener(
+                        this,
+                        loadCallback::onContentLayout
+                    ).also(observer::addOnGlobalLayoutListener)
+                }
+            }
             bannerList = this
         }
     }
@@ -98,9 +110,28 @@ class BannerListView(
 
     override fun disposeBannerView(view: View?) {
         val list = view as? BannerList ?: return
+        contentLayoutListener?.let { listener ->
+            list.viewTreeObserver?.let { observer ->
+                if (observer.isAlive) observer.removeOnGlobalLayoutListener(listener)
+            }
+        }
+        contentLayoutListener = null
         list.loadCallback(InactiveBannerPlaceLoadCallback)
+        try {
+            list.bannerHideCallback(null)
+        } catch (_: Throwable) {
+        }
         list.setPlaceId(null)
         bannerList = null
+    }
+}
+
+internal class BannerListContentHeightListener(
+    private val bannerList: BannerList,
+    private val onContentLayout: (Int) -> Unit,
+) : ViewTreeObserver.OnGlobalLayoutListener {
+    override fun onGlobalLayout() {
+        onContentLayout(bannerList.computeVerticalScrollRange())
     }
 }
 

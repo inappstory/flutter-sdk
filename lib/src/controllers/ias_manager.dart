@@ -245,7 +245,9 @@ class InAppStoryManager {
     return operation;
   }
 
-  /// Requests the in-app message with ID [id] without targeting checks.
+  /// Requests the in-app message with ID or alias [id] without targeting checks.
+  /// Alias support was added in iOS SDK 1.29.11; aliases use letters and numeric
+  /// strings are treated as message IDs.
   ///
   /// Use [showIAMByIdWithTargeting] to check targeting filters, including when
   /// no request-specific tags are supplied.
@@ -271,7 +273,9 @@ class InAppStoryManager {
         ),
       );
 
-  /// Requests the in-app message with ID [id] with targeting enabled.
+  /// Requests the in-app message with ID or alias [id] with targeting enabled.
+  /// Alias support was added in iOS SDK 1.29.11; aliases use letters and numeric
+  /// strings are treated as message IDs.
   ///
   /// Targeting is enabled by choosing this method, even when [tags] is `null`.
   /// Use [showIAMById] to skip targeting checks.

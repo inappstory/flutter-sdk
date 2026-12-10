@@ -693,6 +693,66 @@ void main() {
         expect(receivedEventName, 'BANNER_CLICK');
         expect(receivedWidgetData, {'element': 'button'});
       });
+
+      testWidgets(
+          'WHEN native calls onBannerHide THEN callback receives nullable banner data',
+          (tester) async {
+        BannerData? receivedBanner;
+        var hideCallbackCount = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: BannerPlace(
+                placeId: 'test_place',
+                height: 140,
+                autoLoad: false,
+                onBannerHide: (bannerData) {
+                  receivedBanner = bannerData;
+                  hideCallbackCount++;
+                },
+              ),
+            ),
+          ),
+        );
+
+        final detector = tester.widget<VisibilityDetector>(
+          find.byType(VisibilityDetector),
+        );
+        final bannerWidgetId = (detector.key as ValueKey<String>).value;
+        final codec = BannerPlaceCallbackFlutterApi.pigeonChannelCodec;
+        final bannerData = BannerData(
+          id: '123',
+          bannerPlace: 'test_place',
+          extraFields: <String, String>{'promo_code': 'SUMMER2026'},
+        );
+
+        final channelName =
+            'dev.flutter.pigeon.inappstory_plugin.BannerPlaceCallbackFlutterApi.onBannerHide.$bannerWidgetId';
+        await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .handlePlatformMessage(
+          channelName,
+          codec.encodeMessage(<Object?>[bannerData]),
+          (reply) {},
+        );
+        await tester.pump();
+
+        expect(receivedBanner, isNotNull);
+        expect(receivedBanner!.id, '123');
+        expect(receivedBanner!.bannerPlace, 'test_place');
+        expect(receivedBanner!.extraFields, {'promo_code': 'SUMMER2026'});
+
+        await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .handlePlatformMessage(
+          channelName,
+          codec.encodeMessage(<Object?>[null]),
+          (reply) {},
+        );
+        await tester.pump();
+
+        expect(hideCallbackCount, 2);
+        expect(receivedBanner, isNull);
+      });
     });
 
     group('GIVEN a BannerGrid widget', () {
@@ -739,7 +799,9 @@ void main() {
         expect(grid.gridDecoration.columns, 2);
       });
 
-      test('WHEN created with custom columns parameter THEN columns applies to gridDecoration', () {
+      test(
+          'WHEN created with custom columns parameter THEN columns applies to gridDecoration',
+          () {
         const grid = BannerGrid(
           placeId: 'test_place',
           height: 180,
@@ -750,7 +812,9 @@ void main() {
         expect(grid.gridDecoration.columns, 3);
       });
 
-      test('WHEN created with columns in gridDecoration THEN columns reflects decoration count', () {
+      test(
+          'WHEN created with columns in gridDecoration THEN columns reflects decoration count',
+          () {
         const grid = BannerGrid(
           placeId: 'test_place',
           height: 180,
@@ -761,7 +825,9 @@ void main() {
         expect(grid.gridDecoration.columns, 4);
       });
 
-      test('WHEN both columns parameter and gridDecoration are provided THEN columns parameter takes precedence', () {
+      test(
+          'WHEN both columns parameter and gridDecoration are provided THEN columns parameter takes precedence',
+          () {
         const grid = BannerGrid(
           placeId: 'test_place',
           height: 180,
@@ -828,20 +894,25 @@ void main() {
         expect(decoration.columnCount, 2);
       });
 
-      test('WHEN created with custom columns THEN columns and columnCount reflect it', () {
+      test(
+          'WHEN created with custom columns THEN columns and columnCount reflect it',
+          () {
         const decoration = BannerGridDecoration(columns: 4);
         expect(decoration.columns, 4);
         expect(decoration.columnCount, 4);
       });
 
-      test('WHEN compared with identical columns THEN decorations are equal', () {
+      test('WHEN compared with identical columns THEN decorations are equal',
+          () {
         const first = BannerGridDecoration(columns: 3);
         const second = BannerGridDecoration(columns: 3);
         expect(first, equals(second));
         expect(first.hashCode, equals(second.hashCode));
       });
 
-      test('WHEN compared with different columns THEN decorations are not equal', () {
+      test(
+          'WHEN compared with different columns THEN decorations are not equal',
+          () {
         const first = BannerGridDecoration(columns: 2);
         const second = BannerGridDecoration(columns: 3);
         expect(first, isNot(equals(second)));

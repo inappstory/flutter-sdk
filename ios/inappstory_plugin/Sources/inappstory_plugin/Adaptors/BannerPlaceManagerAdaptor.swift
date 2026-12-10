@@ -70,6 +70,10 @@ struct OnActionWith: EventKey {
     }
 }
 
+struct OnBannerHide: EventKey {
+    typealias Payload = BannerData
+}
+
 struct BannerPlaceLoadError: EventKey {
     public struct Payload {
         public let placeId: String?
@@ -296,6 +300,10 @@ class BannerPlaceManagerAdaptor: BannerPlaceManagerHostApi {
                 data: data
             )
         )
+    }
+
+    func onBannerHide(bannerData: BannerData) throws {
+        self.emit(OnBannerHide(), payload: bannerData)
     }
 
     func emitBannerPlaceLoadError(placeId: String?, message: String) {

@@ -70,6 +70,7 @@ class BannerCarouselView(
                 }
             })
             loadCallback(loadCallback)
+            bannerHideCallback(bannerHideCallback)
             setPlaceId(placeId)
             bannerCarousel = this
         }
@@ -107,6 +108,10 @@ class BannerCarouselView(
         val carousel = view as? BannerCarousel ?: return
         try {
             carousel.loadCallback(InactiveBannerPlaceLoadCallback)
+        } catch (_: Throwable) {
+        }
+        try {
+            carousel.bannerHideCallback(null)
         } catch (_: Throwable) {
         }
         try {

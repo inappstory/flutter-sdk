@@ -176,6 +176,37 @@ void main() {
         ]);
       });
 
+      test('THEN an alias is forwarded unchanged', () async {
+        final calls = captureIAMCalls('showById');
+
+        final operation = manager.showIAMById('welcome_offer');
+
+        expect(await operation.value, isTrue);
+        expect(calls, [
+          ['welcome_offer', isA<String>(), false, null],
+        ]);
+      });
+
+      test('THEN a targeted alias is forwarded unchanged', () async {
+        final calls = captureIAMCalls('showByIdWithTargeting');
+
+        final operation = manager.showIAMByIdWithTargeting(
+          'welcome_offer',
+          tags: const ['promo'],
+        );
+
+        expect(await operation.value, isTrue);
+        expect(calls, [
+          [
+            'welcome_offer',
+            isA<String>(),
+            false,
+            null,
+            ['promo']
+          ],
+        ]);
+      });
+
       test('THEN the targeting method forwards tags', () async {
         final calls = captureIAMCalls('showByIdWithTargeting');
 
@@ -223,7 +254,8 @@ void main() {
         ]);
       });
 
-      test('THEN the targeting method ignores invalid tags and keeps valid ones',
+      test(
+          'THEN the targeting method ignores invalid tags and keeps valid ones',
           () async {
         final calls = captureIAMCalls('showByIdWithTargeting');
 
@@ -277,7 +309,8 @@ void main() {
         ]);
       });
 
-      test('THEN the targeting method ignores invalid tags and keeps valid ones',
+      test(
+          'THEN the targeting method ignores invalid tags and keeps valid ones',
           () async {
         final calls = captureIAMCalls('showByEventWithTargeting');
 
@@ -300,7 +333,8 @@ void main() {
     });
 
     group('GIVEN setTags', () {
-      test('WHEN tags are valid THEN it forwards them to native and returns true',
+      test(
+          'WHEN tags are valid THEN it forwards them to native and returns true',
           () async {
         final calls = captureHostCalls('setTags');
 
@@ -344,7 +378,8 @@ void main() {
     });
 
     group('GIVEN addTags', () {
-      test('WHEN tags are valid THEN it forwards them to native and returns true',
+      test(
+          'WHEN tags are valid THEN it forwards them to native and returns true',
           () async {
         final calls = captureHostCalls('addTags');
 
@@ -386,7 +421,8 @@ void main() {
     });
 
     group('GIVEN removeTags', () {
-      test('WHEN tags are valid THEN it forwards them to native and returns true',
+      test(
+          'WHEN tags are valid THEN it forwards them to native and returns true',
           () async {
         final calls = captureHostCalls('removeTags');
 

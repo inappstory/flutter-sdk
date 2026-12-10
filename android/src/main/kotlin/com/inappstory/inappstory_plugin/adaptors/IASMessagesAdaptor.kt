@@ -57,9 +57,10 @@ class IASMessagesAdaptor(
         onlyPreloaded: Boolean,
         bottomPadding: Double?,
     ) {
-        val settings = InAppMessageOpenSettings()
-            .id(messageId.toInt())
-            .showOnlyIfLoaded(onlyPreloaded)
+        val settings = buildInAppMessageOpenSettingsById(
+            messageId = messageId,
+            onlyPreloaded = onlyPreloaded,
+        )
         showIAM(settings, token, bottomPadding)
     }
 
@@ -70,13 +71,12 @@ class IASMessagesAdaptor(
         bottomPadding: Double?,
         tags: List<String>?
     ) {
-        val settings = InAppMessageOpenSettings()
-            .id(messageId.toInt())
-            .showOnlyIfLoaded(onlyPreloaded)
-            .apply {
-                useTargeting()
-                if (tags != null) tags(tags)
-            }
+        val settings = buildInAppMessageOpenSettingsById(
+            messageId = messageId,
+            onlyPreloaded = onlyPreloaded,
+            tags = tags,
+            useTargeting = true,
+        )
         showIAM(settings, token, bottomPadding)
     }
 
@@ -180,6 +180,9 @@ class IASMessagesAdaptor(
 
     override fun preloadMessages(ids: List<String>?, callback: (Result<Boolean>) -> Unit) {
         val preloadSettings = InAppMessagePreloadSettings()
+        if (!ids.isNullOrEmpty()) {
+            preloadSettings.inAppMessageIds(ids)
+        }
         iasMessages.preload(preloadSettings, object : InAppMessageLoadCallback {
             override fun loaded(p0: Int) {
             }
@@ -199,4 +202,20 @@ class IASMessagesAdaptor(
             }
         })
     }
+}
+
+internal fun buildInAppMessageOpenSettingsById(
+    messageId: String,
+    onlyPreloaded: Boolean,
+    tags: List<String>? = null,
+    useTargeting: Boolean = false,
+): InAppMessageOpenSettings {
+    val settings = InAppMessageOpenSettings()
+        .id(messageId)
+        .showOnlyIfLoaded(onlyPreloaded)
+    if (useTargeting) {
+        settings.useTargeting()
+        if (tags != null) settings.tags(tags)
+    }
+    return settings
 }

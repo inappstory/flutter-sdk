@@ -47,6 +47,15 @@ class BannerPlaceFactory: NSObject, FlutterPlatformViewFactory {
                 break
             case .show(_):
                 break
+            case .hide(let bannerData):
+                do {
+                    try self.bannerManager.onBannerHide(
+                        bannerData: self.bannerDataToDto(data: bannerData)
+                    )
+                } catch {
+                    print("Failed to handle banner hide event: \(error)")
+                }
+                break
             case .clickOnButton(let bannerData, let link):
                 print("clickOnButton: \(bannerData), \(link)")
                 self.ctaAdaptor.callToActionCallbackFlutterApi.callToAction(

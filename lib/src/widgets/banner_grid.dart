@@ -16,13 +16,15 @@ class BannerGrid extends BannerPlaceBase {
   ///   Defaults to `true`.
   /// * [bannerPlaceLoaderBuilder]: builds the widget shown while loading.
   /// * [bannerPlaceErrorBuilder]: builds the widget shown if loading fails.
+  /// * [onBannerHide]: called when a banner is dismissed. Banner data may be
+  ///   null if the native SDK does not provide it.
   /// * [onActionWith]: called when a widget inside a banner sends an event.
   /// * [gridDecoration]: the gaps and corner radius of the grid.
   /// * [columns]: the number of columns in the grid. Defaults to 2.
   /// * [onBannerPlaceLoaded]: called with the number of banners and the full
-  ///   content height in logical pixels, including all rows and gaps. On Android,
-  ///   waits for native layout and is called again when the measured content
-  ///   size changes. Empty results report `(0, 0)`.
+  ///   content height in logical pixels, including all rows and gaps. It is
+  ///   called again when the banner list changes, including hides. On Android,
+  ///   updates wait for native layout. Empty results report `(0, 0)`.
   /// * [onBannerPlaceLoadError]: called with the error message if loading
   ///   fails or takes longer than [loadingTimeout].
   /// * [onBannerPlacePreloaded]: called when preloading succeeds.
@@ -42,6 +44,7 @@ class BannerGrid extends BannerPlaceBase {
     super.isInteractionEnabled,
     super.bannerPlaceLoaderBuilder,
     super.bannerPlaceErrorBuilder,
+    super.onBannerHide,
     super.onActionWith,
     super.onBannerPlaceLoaded,
     super.onBannerPlaceLoadError,

@@ -23,9 +23,12 @@ import com.inappstory.inappstory_plugin.views.InactiveBannerPlaceLoadCallback
 import com.inappstory.inappstory_plugin.views.BannerPlaceholderStore
 import com.inappstory.inappstory_plugin.views.CustomBannerCarouselAppearance
 import com.inappstory.inappstory_plugin.views.CustomBannerGridAppearance
+import com.inappstory.inappstory_plugin.views.BannerCarouselView
 import com.inappstory.sdk.banners.BannerCarouselNavigationCallback
 import com.inappstory.sdk.banners.BannerData
 import com.inappstory.sdk.banners.BannerPlacePreloadCallback
+import com.inappstory.sdk.banners.IBannerHideCallback
+import com.inappstory.sdk.banners.ui.carousel.BannerCarousel
 import android.content.Context
 import android.view.View
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -69,6 +72,36 @@ class FakeBinaryMessenger : BinaryMessenger {
 }
 
 class BannerViewTest {
+
+    @Test
+    fun bannerCarousel_whenCreated_registersBannerHideCallback() {
+        val context = org.mockito.Mockito.mock(Context::class.java)
+        val binding = org.mockito.Mockito.mock(FlutterPlugin.FlutterPluginBinding::class.java)
+        org.mockito.Mockito.`when`(binding.binaryMessenger).thenReturn(FakeBinaryMessenger())
+        org.mockito.Mockito.`when`(binding.applicationContext).thenReturn(context)
+
+        org.mockito.Mockito.mockConstruction(BannerCarousel::class.java).use { carousels ->
+            BannerCarouselView(
+                context,
+                mapOf(
+                    "autoLoad" to false,
+                    "placeId" to "test_place",
+                    "bannerWidgetId" to "test_widget",
+                ),
+                binding,
+                com.inappstory.sdk.AppearanceManager(),
+                IASBannerPlaceManagerAdaptor(binding),
+                com.inappstory.inappstory_plugin.views.BannerDataListener(),
+                BannerPlaceholderStore { _, _ -> org.mockito.Mockito.mock(View::class.java) },
+            )
+            val carousel = carousels.constructed().single()
+            val hideCallback =
+                org.mockito.ArgumentCaptor.forClass(IBannerHideCallback::class.java)
+
+            org.mockito.Mockito.verify(carousel).bannerHideCallback(hideCallback.capture())
+            kotlin.test.assertNotNull(hideCallback.value)
+        }
+    }
 
     @Test
     fun bannerPlaceLoadCallback_loadError_callsOnBannerPlaceLoadError() {
@@ -244,6 +277,100 @@ class BannerViewTest {
 
         callback.onContentLayout(420)
         assertEquals(listOf(1L, 420L), messenger.sentMessages.single().second)
+    }
+
+    @Test
+    fun bannerPlaceLoadCallback_bannerHidden_updatesSizeAndPreservesHeight() {
+        val messenger = FakeBinaryMessenger()
+        val callbackApi = BannerPlaceCallbackFlutterApi(messenger)
+        var visibility: Boolean? = null
+        val callback = BannerPlaceLoadCallbackHandler(
+            placeId = "test_place",
+            callbackApi = callbackApi,
+            toDp = { it.toLong() },
+            onVisibilityChanged = { visibility = it },
+            waitForContentLoaded = false
+        )
+        val bannerList = listOf(
+            BannerData(1, "test_place", null),
+            BannerData(2, "test_place", null)
+        )
+
+        callback.bannerPlaceLoaded(2, bannerList, 120)
+        messenger.sentMessages.clear()
+
+        callback.bannerHidden()
+
+        assertEquals(listOf(1L, 120L), messenger.sentMessages.single().second)
+        assertEquals(true, visibility)
+
+        callback.bannerHidden()
+
+        assertEquals(listOf(0L, 0L), messenger.sentMessages.last().second)
+        assertEquals(false, visibility)
+    }
+
+    @Test
+    fun bannerPlaceLoadCallback_gridHideWaitsForMeasuredHeightAndReportsEmptyAsZero() {
+        val messenger = FakeBinaryMessenger()
+        val callbackApi = BannerPlaceCallbackFlutterApi(messenger)
+        var visibility: Boolean? = null
+        val callback = BannerPlaceLoadCallbackHandler(
+            placeId = "test_place",
+            callbackApi = callbackApi,
+            toDp = { it.toLong() },
+            onVisibilityChanged = { visibility = it },
+            waitForContentLoaded = false,
+            waitForLayout = true
+        )
+        val bannerList = listOf(
+            BannerData(1, "test_place", null),
+            BannerData(2, "test_place", null)
+        )
+
+        callback.bannerPlaceLoaded(2, bannerList, -1)
+        callback.onContentLayout(300)
+        messenger.sentMessages.clear()
+
+        callback.bannerHidden()
+
+        assertTrue(messenger.sentMessages.isEmpty())
+        callback.onContentLayout(200)
+        assertEquals(listOf(1L, 200L), messenger.sentMessages.single().second)
+
+        callback.bannerHidden()
+
+        assertEquals(listOf(0L, 0L), messenger.sentMessages.last().second)
+        assertEquals(false, visibility)
+        callback.onContentLayout(0)
+        assertEquals(2, messenger.sentMessages.size)
+    }
+
+    @Test
+    fun bannerPlaceLoadCallback_bannerListHideReportsNewMeasuredContentHeight() {
+        val messenger = FakeBinaryMessenger()
+        val callbackApi = BannerPlaceCallbackFlutterApi(messenger)
+        val callback = BannerPlaceLoadCallbackHandler(
+            placeId = "test_place",
+            callbackApi = callbackApi,
+            toDp = { it.toLong() },
+            waitForContentLoaded = false,
+            waitForLayout = true
+        )
+        val bannerList = listOf(
+            BannerData(1, "test_place", null),
+            BannerData(2, "test_place", null)
+        )
+
+        callback.bannerPlaceLoaded(2, bannerList, -1)
+        callback.onContentLayout(360)
+        messenger.sentMessages.clear()
+
+        callback.bannerHidden()
+
+        assertTrue(messenger.sentMessages.isEmpty())
+        callback.onContentLayout(210)
+        assertEquals(listOf(1L, 210L), messenger.sentMessages.single().second)
     }
 
     @Test

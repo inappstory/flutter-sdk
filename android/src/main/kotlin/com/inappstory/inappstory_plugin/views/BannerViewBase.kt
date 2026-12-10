@@ -1,6 +1,7 @@
 package com.inappstory.inappstory_plugin.views
 
 import BannerPlaceCallbackFlutterApi
+import BannerData as PigeonBannerData
 import BannerViewHostApi
 import android.content.Context
 import android.os.Handler
@@ -23,6 +24,7 @@ import com.inappstory.inappstory_plugin.runOnMainThread
 import com.inappstory.sdk.AppearanceManager
 import com.inappstory.sdk.InAppStoryManager
 import com.inappstory.sdk.banners.BannerData
+import com.inappstory.sdk.banners.IBannerHideCallback
 import com.inappstory.sdk.banners.BannerPlaceLoadSettings
 import com.inappstory.sdk.banners.BannerPlacePreloadCallback
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -47,6 +49,24 @@ abstract class BannerViewBase(
         flutterPluginBinding.binaryMessenger,
         messageChannelSuffix = bannerWidgetId
     )
+    protected val bannerHideCallback = object : IBannerHideCallback {
+        override fun bannerIsHidden(bannerData: BannerData?, widgetHeight: Int) {
+            if (bannerData?.bannerPlace()?.let { it != placeId } == true) return
+            val dto = bannerData?.let { data ->
+                PigeonBannerData(
+                    id = data.id().toString(),
+                    bannerPlace = data.bannerPlace(),
+                    payload = data.payload(),
+                    extraFields = data.extraFields(),
+                )
+            }
+            flutterPluginBinding.runOnMainThread {
+                bannerLoadCallbackHandler?.bannerHidden()
+                if (waitForLayout) nativeBannerView?.requestLayout()
+                bannerPlaceCallback.onBannerHide(dto) {}
+            }
+        }
+    }
     protected val frame = FrameLayout(context)
 
     private var nativeBannerView: View? = null

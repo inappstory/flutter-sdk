@@ -32,6 +32,7 @@ abstract class BannerPlaceBase extends StatefulWidget {
     this.isInteractionEnabled,
     this.bannerPlaceLoaderBuilder,
     this.bannerPlaceErrorBuilder,
+    this.onBannerHide,
     this.onActionWith,
     this.onBannerScroll,
     this.onBannerPlaceLoaded,
@@ -59,6 +60,7 @@ abstract class BannerPlaceBase extends StatefulWidget {
   final bool hideOnEmpty;
   final Duration loadingTimeout;
 
+  final Function(BannerData? bannerData)? onBannerHide;
   final Function(BannerData bannerData, String widgetEventName,
       Map<String, Object?>? widgetData)? onActionWith;
   final Function(int index)? onBannerScroll;
@@ -349,6 +351,13 @@ class _BannerPlaceState extends State<BannerPlaceBase>
       Map<String, Object?>? widgetData) async {
     if (isVisible) {
       widget.onActionWith?.call(bannerData, widgetEventName, widgetData);
+    }
+  }
+
+  @override
+  Future<void> onBannerHide(BannerData? bannerData) async {
+    if (isVisible) {
+      widget.onBannerHide?.call(bannerData);
     }
   }
 

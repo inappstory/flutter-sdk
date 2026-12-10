@@ -1,3 +1,19 @@
+## [0.12.0]
+
+### Added
+
+- `onBannerHide` callback for `BannerPlace`, `BannerList`, and `BannerGrid` when a banner is dismissed
+- IAM alias support
+
+### Changed
+
+- Updated iOS SDK to 1.29.11
+- Updated Android SDK to 1.27.0
+
+### Removed
+
+- Removed CocoaPods support for iOS. Use Swift Package Manager instead.
+
 ## [0.11.4]
 
 ### Fixed
@@ -63,7 +79,7 @@
 
 ### Added
 
-- Swift Package Manager (SPM) support for iOS with dual CocoaPods compatibility
+- Swift Package Manager (SPM) support for iOS
 - Extra Fields feature
 
 ### Fixed
