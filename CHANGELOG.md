@@ -1,3 +1,9 @@
+## [0.10.1]
+
+### Changed
+
+- Updated Android SDK to 1.25.10
+
 ## [0.10.0]
 
 ### Added
