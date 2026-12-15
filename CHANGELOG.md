@@ -1,3 +1,9 @@
+## [0.9.7]
+
+### Changed
+
+- Updated Android SDK to 1.25.10 
+  
 ## [0.9.6]
 
 ### Fixed
