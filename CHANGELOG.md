@@ -1,3 +1,9 @@
+## [0.9.8]
+
+### Changed
+
+- Use native IAS player for Android video previews
+
 ## [0.9.7]
 
 ### Changed

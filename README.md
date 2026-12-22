@@ -19,7 +19,7 @@ Add dependency in your app `pubspec.yaml`
 
 ```yaml
 dependencies:
-  inappstory_plugin: ^0.9.7
+  inappstory_plugin: ^0.9.8
 ```
 
 ## Full example
