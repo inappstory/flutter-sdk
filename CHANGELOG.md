@@ -3,6 +3,7 @@
 ### Changed
 
 - Updated Android SDK to 1.25.10 
+- Android story video placeholders now use the native IAS video player
   
 ## [0.9.6]
 

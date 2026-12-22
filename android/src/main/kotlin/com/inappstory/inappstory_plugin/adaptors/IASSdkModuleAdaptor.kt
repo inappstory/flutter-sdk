@@ -13,6 +13,7 @@ import com.inappstory.inappstory_plugin.callbacks.InAppMessageCallbackAdaptor
 import com.inappstory.inappstory_plugin.callbacks.InAppStoryCallbacksAdaptor
 import com.inappstory.inappstory_plugin.runOnMainThread
 import com.inappstory.inappstory_plugin.views.BannerViewFactory
+import com.inappstory.inappstory_plugin.views.IasVideoViewFactory
 import com.inappstory.sdk.AppearanceManager
 import com.inappstory.sdk.InAppStoryManager
 import com.inappstory.sdk.InAppStoryManagerInit
@@ -61,6 +62,10 @@ class InappstorySdkModuleAdaptor(
         flutterPluginBinding.platformViewRegistry.registerViewFactory(
             "banner-view",
             bannerFactory,
+        )
+        flutterPluginBinding.platformViewRegistry.registerViewFactory(
+            "ias-video-view",
+            IasVideoViewFactory(flutterPluginBinding.binaryMessenger),
         )
 
         IASInAppMessagesHostApi.setUp(

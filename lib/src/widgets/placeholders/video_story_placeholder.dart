@@ -1,15 +1,66 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import 'android_video_story_player.dart';
 import 'story_placeholder.dart';
 
 /// A widget that displays a video story placeholder.
-class VideoStoryPlaceholder extends StatefulWidget {
+class VideoStoryPlaceholder extends StatelessWidget {
   const VideoStoryPlaceholder({
     super.key,
+    required this.videoFile,
+    required this.storyBackgroundColor,
+    this.coverFile,
+  });
+
+  final File videoFile;
+  final Color storyBackgroundColor;
+  final File? coverFile;
+
+  @override
+  Widget build(BuildContext context) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      final image = coverFile;
+      final cover = image == null
+          ? StoryPlaceholder(backgroundColor: storyBackgroundColor)
+          : ColoredBox(
+              color: storyBackgroundColor,
+              child: Image.file(
+                image,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  FlutterError.reportError(
+                    FlutterErrorDetails(
+                      exception: error,
+                      stack: stackTrace,
+                      context: ErrorDescription('loading a story video cover'),
+                    ),
+                  );
+                  return const SizedBox.expand();
+                },
+              ),
+            );
+      return AndroidVideoStoryPlayer(
+        key: ValueKey(videoFile.path),
+        path: videoFile.path,
+        backgroundColor: storyBackgroundColor,
+        cover: cover,
+      );
+    }
+
+    return _FlutterVideoStoryPlayer(
+      videoFile: videoFile,
+      storyBackgroundColor: storyBackgroundColor,
+    );
+  }
+}
+
+class _FlutterVideoStoryPlayer extends StatefulWidget {
+  const _FlutterVideoStoryPlayer({
     required this.videoFile,
     required this.storyBackgroundColor,
   });
@@ -18,10 +69,10 @@ class VideoStoryPlaceholder extends StatefulWidget {
   final Color storyBackgroundColor;
 
   @override
-  State<VideoStoryPlaceholder> createState() => _VideoStoryPlaceholderState();
+  State<_FlutterVideoStoryPlayer> createState() => _FlutterVideoStoryPlayerState();
 }
 
-class _VideoStoryPlaceholderState extends State<VideoStoryPlaceholder> {
+class _FlutterVideoStoryPlayerState extends State<_FlutterVideoStoryPlayer> {
   late VideoPlayerController controller;
 
   @override
@@ -39,7 +90,6 @@ class _VideoStoryPlaceholderState extends State<VideoStoryPlaceholder> {
   @override
   Widget build(BuildContext context) {
     final videoFile = widget.videoFile;
-
     if (controller.value.isInitialized) {
       return VisibilityDetector(
         key: ObjectKey(videoFile),
@@ -73,7 +123,9 @@ class _VideoStoryPlaceholderState extends State<VideoStoryPlaceholder> {
             child: VideoPlayer(controller),
           );
         } else {
-          return StoryPlaceholder(backgroundColor: widget.storyBackgroundColor);
+          return StoryPlaceholder(
+            backgroundColor: widget.storyBackgroundColor,
+          );
         }
       },
     );
@@ -92,6 +144,6 @@ class _VideoStoryPlaceholderState extends State<VideoStoryPlaceholder> {
     await controller.initialize();
     await controller.setVolume(0.0);
     await controller.setLooping(true);
-    setState(() async {});
+    if (mounted) setState(() {});
   }
 }
