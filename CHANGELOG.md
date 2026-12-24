@@ -3,6 +3,7 @@
 ### Changed
 
 - Use native IAS player for Android video previews
+- Updated Android SDK to 1.25.11 
 
 ## [0.9.7]
 
