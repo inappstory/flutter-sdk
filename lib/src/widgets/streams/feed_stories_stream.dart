@@ -129,16 +129,15 @@ class FeedStoriesStream extends StoriesStream {
       return;
     }
     try {
-      final story = stories.firstWhere(
-        (element) => element.id == id,
-        orElse: () => stories.elementAt(id),
-      );
-
-      int index = stories.indexWhere((element) => element.id == story.id);
+      var index = stories.indexWhere((element) => element.id == id);
       if (index == -1) {
-        return;
+        if (id < 0 || id >= stories.length) {
+          log('[InAppStory]: Cannot scroll to story $id: not found in feed $feed');
+          return;
+        }
+        index = id;
       }
-      onScrollToStory?.call(index, story);
+      onScrollToStory?.call(index, stories[index]);
     } on Exception catch (e) {
       log(e.toString());
     }

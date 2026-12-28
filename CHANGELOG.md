@@ -4,6 +4,7 @@
 
 - Android story video placeholders now use the native IAS video player.
 - Updated the Android SDK to 1.25.11 
+- Prevent RangeError when scrolling to an unknown story
   
 ## [0.11.4]
 

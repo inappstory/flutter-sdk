@@ -120,15 +120,50 @@ void main() {
         stream.updateStoriesData([_storyDto(1), _storyDto(2)]);
       });
 
-      test('WHEN scrollToStory with matching uniqueId THEN onScrollToStory called with correct index', () {
-        stream.scrollToStory(2, 'feedA', stream.uniqueId);
+      test('WHEN scrollToStory with matching uniqueId THEN onScrollToStory called with correct index', () async {
+        await stream.scrollToStory(2, 'feedA', stream.uniqueId);
         expect(scrollToStoryCalls, hasLength(1));
         expect(scrollToStoryCalls.first['index'], 1);
         expect(scrollToStoryCalls.first['story'].id, 2);
       });
 
-      test('WHEN scrollToStory with non-matching uniqueId THEN onScrollToStory not called', () {
-        stream.scrollToStory(2, 'feedA', 'otherId');
+      test('WHEN scrollToStory with non-matching uniqueId THEN onScrollToStory not called', () async {
+        await stream.scrollToStory(2, 'feedA', 'otherId');
+        expect(scrollToStoryCalls, isEmpty);
+      });
+
+      test('WHEN scrollToStory receives an unknown story id THEN it does not scroll', () async {
+        await stream.scrollToStory(70057, 'feedA', stream.uniqueId);
+
+        expect(scrollToStoryCalls, isEmpty);
+      });
+
+      test('WHEN scrollToStory receives an index without a matching id THEN it scrolls to that index', () async {
+        await stream.scrollToStory(0, 'feedA', stream.uniqueId);
+
+        expect(scrollToStoryCalls, hasLength(1));
+        expect(scrollToStoryCalls.single['index'], 0);
+        expect(scrollToStoryCalls.single['story'].id, 1);
+      });
+
+      test('WHEN scrollToStory receives a matching id that is also an index THEN it prefers the id', () async {
+        await stream.scrollToStory(1, 'feedA', stream.uniqueId);
+
+        expect(scrollToStoryCalls, hasLength(1));
+        expect(scrollToStoryCalls.single['index'], 0);
+        expect(scrollToStoryCalls.single['story'].id, 1);
+      });
+
+      test('WHEN scrollToStory receives a negative value THEN it does not scroll', () async {
+        await stream.scrollToStory(-1, 'feedA', stream.uniqueId);
+
+        expect(scrollToStoryCalls, isEmpty);
+      });
+
+      test('WHEN scrollToStory receives an index for an empty list THEN it does not scroll', () async {
+        await stream.updateStoriesData([]);
+        await stream.scrollToStory(0, 'feedA', stream.uniqueId);
+
         expect(scrollToStoryCalls, isEmpty);
       });
     });
