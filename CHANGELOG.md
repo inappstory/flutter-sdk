@@ -1,3 +1,10 @@
+## [0.11.5]
+
+### Fixed
+
+- Android story video placeholders now use the native IAS video player.
+- Updated the Android SDK to 1.25.11 
+  
 ## [0.11.4]
 
 ### Fixed
@@ -58,6 +65,19 @@
 ### Fixed
 
 - Creating a `BannerPlace` no longer overrides the global iOS banner loading placeholder
+
+## [0.10.2]
+
+### Changed
+
+- Android story video placeholders now use the native IAS video player.
+- Updated the Android SDK to 1.25.11 
+
+## [0.10.1]
+
+### Changed
+
+- Updated Android SDK to 1.25.10
 
 ## [0.10.0]
 

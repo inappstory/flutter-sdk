@@ -20,11 +20,12 @@ class _StoryContentWidgetState extends State<StoryContentWidget> {
   @override
   Widget build(BuildContext context) {
     final story = widget.story;
-    final videoFile = widget.story.videoFile;
+    final videoFile = story.videoFile;
 
     if (videoFile != null) {
       return VideoStoryPlaceholder(
         videoFile: videoFile,
+        coverFile: story.imageFile,
         storyBackgroundColor: story.backgroundColor,
       );
     }

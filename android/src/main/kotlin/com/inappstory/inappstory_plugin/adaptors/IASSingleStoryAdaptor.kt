@@ -33,7 +33,7 @@ class IASSingleStoryAdaptor(
         val cancelToken = iasSingleStory.showOnce(
             activityHolder.activity,
             storyId,
-            TargetingBodyObject().apply { targeting = false },
+            null,
             appearanceManager,
             callback,
         )
@@ -44,7 +44,7 @@ class IASSingleStoryAdaptor(
         val cancelToken = iasSingleStory.show(
             activityHolder.activity,
             storyId,
-            TargetingBodyObject().apply { targeting = false },
+            null,
             appearanceManager,
             callback,
             null,
